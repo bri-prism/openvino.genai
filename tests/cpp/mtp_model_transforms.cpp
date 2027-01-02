@@ -281,7 +281,9 @@ TEST(MtpModelTransforms, GraftedLogitsMatchTiedWeightMatmul) {
     graft_lm_head_on_mtp(mtp_model, main_model);
 
     ov::Core core;
-    auto mtp_req = core.compile_model(mtp_model, "CPU").create_infer_request();
+    // Match the f32 reference below even when the CPU plugin defaults to bf16.
+    auto mtp_req = core.compile_model(mtp_model, "CPU", ov::hint::inference_precision(ov::element::f32))
+                       .create_infer_request();
 
     const size_t seq_len = 3;
     std::vector<float> hidden_in(seq_len * HIDDEN);
